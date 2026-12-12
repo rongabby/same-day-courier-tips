@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://same-day-courier-tips.vercel.app/sitemap.xml
