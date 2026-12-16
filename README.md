@@ -10,4 +10,4 @@ Anonymous totals are kept for medallion views, medallion uses, share-menu opens,
 
 On Vercel those totals are one private Blob file, `bookmark-stats.json`. Connect a private Blob store to this project for Preview and Production. The store is recognized from `BLOB_STORE_ID` (OIDC) or `BLOB_READ_WRITE_TOKEN`. The Hobby plan includes Blob inside a free allowance and does not charge past that allowance. A local preview writes `data/bookmark-stats.json` instead, and that file is not committed.
 
-`npm test` checks the bookmark behavior and that the Rapid link is unchanged.
+`npm test` checks the bookmark behavior and that the Rapid link is unchanged. `npm run build` runs those checks and copies the static files into `public/` for Vercel. The count API stays in `api/` and is not part of that folder.

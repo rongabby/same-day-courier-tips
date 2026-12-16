@@ -3,6 +3,7 @@ import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { createHandler } from "../api/bookmark-stats.js";
 import {
@@ -14,7 +15,7 @@ import {
 } from "../lib/bookmark-logic.js";
 import { createFileStore } from "../lib/bookmark-store.js";
 
-const root = path.resolve(import.meta.dirname, "..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 function mockRes() {
   return {
