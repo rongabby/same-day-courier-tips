@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "build": "node --test"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}

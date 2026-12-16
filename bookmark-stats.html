@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bookmark counts – Same-Day Delivery Tips</title>
+<meta name="description" content="Anonymous totals for the bookmark medallion on Ronnie Patterson's independent same-day delivery tips page.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+<h1>Bookmark counts</h1>
+<p class="lead">Anonymous totals for the bookmark medallion. These numbers are a guide to how often people see it, use it, and come back in the same browser.</p>
+</header>
+<main>
+<section>
+<h2>Site-wide totals</h2>
+<dl class="counts">
+<div><dt>Medallion shown</dt><dd id="count-shown">…</dd></div>
+<div><dt>Medallion used</dt><dd id="count-used">…</dd></div>
+<div><dt>Share menu opened</dt><dd id="count-share">…</dd></div>
+<div><dt>Later visits</dt><dd id="count-returns">…</dd></div>
+</dl>
+<p id="storage-note" class="small">Loading counts.</p>
+<p id="updated-note" class="small"></p>
+<p><button type="button" class="button" id="refresh-counts">Refresh counts</button></p>
+</section>
+<section>
+<h2>This browser</h2>
+<p id="local-note">Checking this browser's saved note.</p>
+</section>
+<section>
+<h2>What these numbers mean</h2>
+<ul>
+<li>Medallion shown: a browser session where the medallion was on screen. Refreshing the same tab does not add another one.</li>
+<li>Medallion used: the medallion was activated. That opens the shortcut steps, and on a phone it may open the share menu.</li>
+<li>Share menu opened: the phone or browser accepted a request to open its share menu. A share is not the same as a bookmark.</li>
+<li>Later visits: the same browser opened the tips page again after at least 30 minutes. That can be a bookmark, a saved page, history, or a typed address. It is not proof of a bookmark.</li>
+</ul>
+<p class="small">No name, email, account, or visitor identifier is stored. The note in this browser is local storage, not a cookie. Private browsing and cleared storage start over. Anyone who can open this site can also send a count, so treat the totals as a guide. Real bookmarks stay in the visitor's browser and cannot be read from this page.</p>
+<p><a href="index.html">Back to the tips page</a></p>
+</section>
+</main>
+<footer>
+<p>Independent page by Ronnie Patterson. Not operated by Rapid.</p>
+</footer>
+<script type="module" src="bookmark-stats.js"></script>
+</body>
+</html>
