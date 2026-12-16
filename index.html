@@ -24,9 +24,20 @@
 <body>
 <div class="disclosure" role="note"><strong>Independent page by Ronnie Patterson, a courier who gets delivery jobs dispatched through Rapid. Not operated by Rapid.</strong> If you book with them, I may get more work.</div>
 <div class="hero"><img src="banner-hero.webp" width="1600" height="600" alt="White unbranded cargo van with its side door open showing stacked cardboard boxes on a sunny city street, with the text Same-Day Delivery and Independent page by Ronnie" fetchpriority="high"></div>
-<header>
+<header class="site-header">
 <h1>Same-Day Delivery Tips</h1>
 <p class="lead">A simple, independent page from a working courier: short videos, what to have ready when you book a same-day delivery, and a few packaging tips.</p>
+<div class="bookmark-wrap">
+<button type="button" class="medallion" id="bookmark-medallion" aria-haspopup="dialog" aria-controls="bookmark-dialog" aria-describedby="bookmark-help" aria-expanded="false">
+<span class="medallion-face">
+<svg class="medallion-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 3.5h11a1 1 0 0 1 1 1V20.5l-6.5-3.2-6.5 3.2V4.5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path></svg>
+<span class="medallion-kicker">Keep these tips</span>
+<span class="medallion-title">Bookmark <span class="vh">this page</span></span>
+<span class="medallion-shortcut" id="bookmark-shortcut">Ctrl+D</span>
+</span>
+</button>
+<p class="bookmark-help" id="bookmark-help">Press Control and D. This page cannot add the bookmark for you.</p>
+</div>
 </header>
 <main>
 <section id="rapid">
@@ -80,8 +91,18 @@
 </section>
 </main>
 <footer>
-<p>This site collects no data: no forms, no cookies set by this page, no analytics and no tracking. Embedded videos load from YouTube's privacy-enhanced mode, and YouTube may handle your viewing under its own policies once you press play.</p>
+<p>This page does not use forms or advertising, and it does not set cookies. A note stays in this browser's own storage so a later visit can be counted. The page also sends anonymous totals for the bookmark medallion: times it was shown, times it was used, and later visits from the same browser. Those totals have no name, email, or other personal detail. <a href="bookmark-stats.html">See the bookmark counts</a>. Embedded videos load from YouTube's privacy-enhanced mode, and YouTube may handle your viewing under its own policies once you press play.</p>
 <p>Independent page by Ronnie Patterson. Not operated by Rapid. All trademarks belong to their owners.</p>
 </footer>
+<dialog id="bookmark-dialog" tabindex="-1" aria-labelledby="bookmark-dialog-title" aria-describedby="bookmark-dialog-steps">
+<h2 id="bookmark-dialog-title">Bookmark this page</h2>
+<p id="bookmark-dialog-steps">Press Ctrl+D (Control and D). You can also click the star in the address bar. Your browser will ask you to confirm. This page cannot add the bookmark for you, and it cannot tell whether you saved one.</p>
+<p id="bookmark-dialog-status" role="status"></p>
+<div class="dialog-actions">
+<button type="button" class="button button-quiet" id="bookmark-copy">Copy link</button>
+<button type="button" class="button" id="bookmark-close">Close</button>
+</div>
+</dialog>
+<script type="module" src="bookmark.js"></script>
 </body>
 </html>
