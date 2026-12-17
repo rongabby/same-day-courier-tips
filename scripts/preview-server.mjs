@@ -12,6 +12,7 @@ const types = {
   ".webp": "image/webp",
   ".xml": "application/xml",
   ".txt": "text/plain; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
 };
 
 function isBlocked(file) {

@@ -176,7 +176,8 @@ test("the tips page keeps its content, directory link, and an honest medallion",
   assert.match(html, /If you book with a company I already work with, I may get more work/);
   assert.match(html, /Same-Day Delivery Tips/);
   assert.match(html, /What to have ready when booking/);
-  assert.equal((html.match(/youtube-nocookie\.com\/embed\//g) || []).length, 5);
+  assert.equal((html.match(/youtube-nocookie\.com\/embed\//g) || []).length, 0);
+  assert.match(html, /id="featured-reels"/);
   assert.match(html, /id="bookmark-medallion"/);
   assert.match(html, /cannot add the bookmark for you/);
   assert.match(script, /navigator\.share/);
@@ -188,8 +189,8 @@ test("the tips page keeps its content, directory link, and an honest medallion",
   const urls = [...html.matchAll(/(?:href|src)="(https?:\/\/[^"]+)"/g)].map((match) => new URL(match[1]));
   const hosts = [...new Set(urls.map((url) => url.host))].sort();
   assert.deepEqual(hosts, [
+    "i.ytimg.com",
     "same-day-courier-tips.vercel.app",
-    "www.youtube-nocookie.com",
     "www.youtube.com",
   ]);
 });
