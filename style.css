@@ -580,7 +580,7 @@ dialog h2 {
 }
 
 @media (min-width: 1200px) {
-  .jumps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .jumps { grid-template-columns: 1.25fr 1.05fr 1fr 1.1fr; }
 }
 
 @media (max-width: 720px) {
