@@ -114,6 +114,8 @@ test("the tips page points at the directory and does not name Rapid", async () =
   assert.doesNotMatch(html, /no paid placements/i);
   assert.equal((html.match(/rapid/gi) || []).length, 0);
   assert.equal((html.match(/go\.18pluscreate\.com/g) || []).length, 0);
-  assert.equal((html.match(/youtube-nocookie\.com\/embed\//g) || []).length, 5);
+  assert.equal((html.match(/youtube-nocookie\.com\/embed\//g) || []).length, 0);
+  assert.match(html, /id="featured-reels"/);
+  assert.match(html, /src="reels\.js"/);
   assert.match(html, /id="bookmark-medallion"/);
 });

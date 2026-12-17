@@ -6,6 +6,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = path.join(root, "public");
 const files = [
   "index.html",
+  "site-config.json",
+  "reels.js",
   "bookmark-stats.html",
   "directory/index.html",
   "style.css",

@@ -1,0 +1,83 @@
+{
+  "$comment": "Clone this file for another YouTube channel. Put a full https://www.youtube.com/shorts/<id> link in each shorts[].url. The page reads the video id from that URL. Optional fields and the reuse steps are in README.md under \"Reusing this template for another channel\".",
+  "channelName": "Same Day Delivery – Same-Day Courier Service",
+  "channelUrl": "https://www.youtube.com/@SameDayCourierService",
+  "heroHeading": "Same-Day Delivery Tips",
+  "heroSubheading": "A simple, independent page from a working courier.",
+  "primaryCta": {
+    "label": "Browse the independent same-day courier directory",
+    "href": "/directory"
+  },
+  "disclosure": "Initial listings are unpaid; couriers may later sponsor continued placement to help cover promotion and site costs.",
+  "rotationMs": 7500,
+  "shorts": [
+    {
+      "url": "https://www.youtube.com/shorts/F5QK1bT73v4",
+      "title": "How to Verify a Courier Before You Hand Over Your Package"
+    },
+    {
+      "url": "https://www.youtube.com/shorts/sJR7_-pQhQI",
+      "title": "3 Things You Should Always Include With Your Package"
+    },
+    {
+      "url": "https://www.youtube.com/shorts/PRfPLzH533U",
+      "title": "How to Schedule a Same-Day Pickup That Actually Happens"
+    },
+    {
+      "url": "https://www.youtube.com/shorts/PK-L9VwI4QI",
+      "title": "How to Wrap Fragile Items for Same-Day Delivery"
+    },
+    {
+      "url": "https://www.youtube.com/shorts/XLZN1vn18Xo",
+      "title": "A Day in the Life of a Same-Day Courier"
+    },
+    {
+      "url": "https://www.youtube.com/shorts/HjOvdoBSKVs",
+      "title": "How Same-Day Delivery Pricing Works"
+    },
+    {
+      "url": "https://www.youtube.com/shorts/PkBWyXSxNjM",
+      "title": "How to Track Your Courier in Real Time"
+    },
+    {
+      "url": "https://www.youtube.com/shorts/do7cVSSWAXI",
+      "title": "5 Signs Your Business Needs a Same-Day Courier"
+    },
+    {
+      "url": "https://www.youtube.com/shorts/-zFQkpclC9E",
+      "title": "The 1 Question to Ask Before Booking Any Courier"
+    },
+    {
+      "url": "https://www.youtube.com/shorts/FM01wgg0p80",
+      "title": "What Happens When a Same-Day Delivery Runs Late?"
+    },
+    {
+      "url": "https://www.youtube.com/shorts/hStx_SiHB3s",
+      "title": "3 Ways Same-Day Delivery Can Save Your Business Money"
+    },
+    {
+      "url": "https://www.youtube.com/shorts/fXUO61j9O6w",
+      "title": "Behind the Scenes: A Rush Medical Delivery"
+    },
+    {
+      "url": "https://www.youtube.com/shorts/36LmVZysxBc",
+      "title": "How to Choose a Same-Day Courier (Without Regretting It)"
+    },
+    {
+      "url": "https://www.youtube.com/shorts/XN9-lAaRJpw",
+      "title": "What Can Be Delivered Same-Day? (You'd Be Surprised)"
+    },
+    {
+      "url": "https://www.youtube.com/shorts/F04Yd51V0eU",
+      "title": "5 Mistakes That Slow Down Your Same-Day Delivery"
+    },
+    {
+      "url": "https://www.youtube.com/shorts/FuMidYchCQQ",
+      "title": "Courier Services for Small Business in Philadelphia #shorts"
+    },
+    {
+      "url": "https://www.youtube.com/shorts/9xX5YqM-wbI",
+      "title": "Same Day Delivery Courier Service in Philadelphia #shorts"
+    }
+  ]
+}
