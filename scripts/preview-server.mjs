@@ -14,6 +14,33 @@ const types = {
   ".txt": "text/plain; charset=utf-8",
 };
 
+function isBlocked(file) {
+  const relative = path.relative(root, file);
+  return (
+    relative.startsWith("..") ||
+    relative.startsWith("node_modules") ||
+    relative.startsWith(".git") ||
+    relative.startsWith("data") ||
+    path.isAbsolute(relative)
+  );
+}
+
+async function readStatic(pathname) {
+  const candidates = pathname.endsWith("/")
+    ? [pathname + "index.html"]
+    : [pathname, pathname + "/index.html"];
+  for (const candidate of candidates) {
+    const file = path.resolve(root, `.${candidate}`);
+    if (isBlocked(file)) continue;
+    try {
+      return { file, body: await readFile(file) };
+    } catch {
+      // Try the next candidate, including directory/index.html for a clean URL.
+    }
+  }
+  return null;
+}
+
 const server = createServer(async (req, res) => {
   const url = new URL(req.url || "/", "http://127.0.0.1");
   if (url.pathname === "/api/bookmark-stats") {
@@ -21,30 +48,23 @@ const server = createServer(async (req, res) => {
     return;
   }
 
-  let pathname = decodeURIComponent(url.pathname);
-  if (pathname.endsWith("/")) pathname += "index.html";
-  const file = path.resolve(root, `.${pathname}`);
-  const relative = path.relative(root, file);
-  if (
-    relative.startsWith("..") ||
-    relative.startsWith("node_modules") ||
-    relative.startsWith(".git") ||
-    relative.startsWith("data") ||
-    path.isAbsolute(relative)
-  ) {
-    res.statusCode = 403;
-    res.end("Not available");
+  let pathname = "/";
+  try {
+    pathname = decodeURIComponent(url.pathname);
+  } catch {
+    res.statusCode = 400;
+    res.end("Bad request");
     return;
   }
 
-  try {
-    const body = await readFile(file);
-    res.setHeader("content-type", types[path.extname(file)] || "application/octet-stream");
-    res.end(body);
-  } catch {
+  const found = await readStatic(pathname);
+  if (!found) {
     res.statusCode = 404;
     res.end("Not found");
+    return;
   }
+  res.setHeader("content-type", types[path.extname(found.file)] || "application/octet-stream");
+  res.end(found.body);
 });
 
 const port = Number(process.env.PORT || 4173);

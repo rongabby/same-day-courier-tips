@@ -7,9 +7,11 @@ const out = path.join(root, "public");
 const files = [
   "index.html",
   "bookmark-stats.html",
+  "directory/index.html",
   "style.css",
   "bookmark.js",
   "bookmark-stats.js",
+  "directory.js",
   "robots.txt",
   "sitemap.xml",
   "banner-hero.webp",
@@ -19,6 +21,8 @@ const files = [
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 for (const file of files) {
-  await cp(path.join(root, file), path.join(out, file));
+  const dest = path.join(out, file);
+  await mkdir(path.dirname(dest), { recursive: true });
+  await cp(path.join(root, file), dest);
 }
 await cp(path.join(root, "lib"), path.join(out, "lib"), { recursive: true });

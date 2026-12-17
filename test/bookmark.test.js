@@ -159,21 +159,24 @@ test("parallel counts are not lost", async () => {
   assert.equal(counts.used, 20);
 });
 
-test("the tips page keeps its content, outbound link, and an honest medallion", async () => {
+test("the tips page keeps its content, directory link, and an honest medallion", async () => {
   const html = await readFile(path.join(root, "index.html"), "utf8");
   const css = await readFile(path.join(root, "style.css"), "utf8");
   const script = await readFile(path.join(root, "bookmark.js"), "utf8");
   const stats = await readFile(path.join(root, "bookmark-stats.html"), "utf8");
   const combined = [html, script, stats].join("\n");
 
-  assert.equal((html.match(/href="https:\/\/go\.18pluscreate\.com\/sameday"/g) || []).length, 1);
-  assert.doesNotMatch(html, /\bRapid\b/);
+  assert.equal((html.match(/go\.18pluscreate\.com/g) || []).length, 0);
+  assert.match(html, /href="\/directory"/);
+  assert.match(html, /Browse the independent same-day courier directory/);
+  assert.doesNotMatch(html, /rapid/i);
   assert.doesNotMatch(stats, /\bRapid\b/);
-  assert.match(html, /id="service-link"/);
-  assert.match(html, /href="#service"/);
+  assert.match(html, /id="directory-link"/);
+  assert.match(html, /id="why-directory"/);
+  assert.match(html, /If you book with a company I already work with, I may get more work/);
   assert.match(html, /Same-Day Delivery Tips/);
   assert.match(html, /What to have ready when booking/);
-  assert.match(html, /youtube-nocookie\.com\/embed\/9xX5YqM-wbI/);
+  assert.equal((html.match(/youtube-nocookie\.com\/embed\//g) || []).length, 5);
   assert.match(html, /id="bookmark-medallion"/);
   assert.match(html, /cannot add the bookmark for you/);
   assert.match(script, /navigator\.share/);
@@ -185,7 +188,6 @@ test("the tips page keeps its content, outbound link, and an honest medallion", 
   const urls = [...html.matchAll(/(?:href|src)="(https?:\/\/[^"]+)"/g)].map((match) => new URL(match[1]));
   const hosts = [...new Set(urls.map((url) => url.host))].sort();
   assert.deepEqual(hosts, [
-    "go.18pluscreate.com",
     "same-day-courier-tips.vercel.app",
     "www.youtube-nocookie.com",
     "www.youtube.com",
