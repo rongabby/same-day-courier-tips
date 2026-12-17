@@ -180,7 +180,13 @@ test("the landing page features the reels player and keeps the directory standar
   assert.match(html, /id="directory-link"/);
   assert.match(html, /Browse the independent same-day courier directory/);
   assert.match(html, /How to get a delivery moving fast/);
-  assert.match(html, /id="bookmark-medallion"/);
+  assert.equal((html.match(/id="bookmark-medallion"/g) || []).length, 1);
+  const hero = html.slice(html.indexOf('class="hero-layout"'), html.indexOf("<main"));
+  assert.match(hero, /class="hero-stack"/);
+  assert.match(hero, /class="hero-bookmark"/);
+  assert.match(hero, /id="bookmark-medallion"/);
+  assert.match(hero, /Bookmark this page for your next rush delivery/);
+  assert.ok(hero.indexOf("bookmark-medallion") < hero.indexOf("featured-reels"));
   assert.match(
     html,
     /Initial listings are unpaid; couriers may later sponsor continued placement to help cover promotion and site costs/,

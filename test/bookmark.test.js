@@ -178,11 +178,24 @@ test("the tips page keeps its content, directory link, and an honest medallion",
   assert.match(html, /What to have ready when booking/);
   assert.equal((html.match(/youtube-nocookie\.com\/embed\//g) || []).length, 0);
   assert.match(html, /id="featured-reels"/);
-  assert.match(html, /id="bookmark-medallion"/);
+  assert.equal((html.match(/id="bookmark-medallion"/g) || []).length, 1);
+  assert.equal((html.match(/class="medallion"/g) || []).length, 1);
+  const hero = html.slice(html.indexOf('class="hero-band"'), html.indexOf("<main"));
+  assert.match(hero, /id="bookmark-medallion"/);
+  assert.match(hero, /Bookmark this page for your next rush delivery/);
+  assert.match(hero, /id="bookmark-shortcut"/);
+  assert.equal(html.slice(html.indexOf("<main")).includes("bookmark-medallion"), false);
   assert.match(html, /cannot add the bookmark for you/);
   assert.match(script, /navigator\.share/);
   assert.match(script, /AddFavorite/);
   assert.match(css, /\.medallion:focus-visible/);
+  assert.match(css, /\.medallion\s*\{[^}]*min-height:\s*48px/);
+  assert.match(css, /\.medallion\s*\{[^}]*min-width:\s*48px/);
+  assert.match(css, /\.medallion-face\s*\{[^}]*width:\s*176px/);
+  assert.match(css, /\.medallion-face\s*\{[^}]*height:\s*176px/);
+  assert.match(css, /grid-template-areas:\s*"bookmark"\s*"copy"\s*"reel"/);
+  assert.match(css, /grid-template-areas:\s*"stack reel"/);
+  assert.match(css, /\.hero-stack\s*\{[^}]*display:\s*contents/);
   assert.match(stats, /noindex/);
   assert.doesNotMatch(combined, /bookmarked|don't miss|do not miss|hurry|limited time|last chance|act now/i);
 
