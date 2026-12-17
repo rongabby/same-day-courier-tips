@@ -67,8 +67,10 @@ test("the directory lists 16 couriers with exact tracked links", async () => {
   assert.deepEqual(goLinks, couriers.map((courier) => courier[1]));
   assert.match(html, /Back to Same-Day Delivery Tips/);
   assert.match(html, /href="\/"/);
-  assert.match(html, /listed free to help you find non-chain same-day delivery/);
-  assert.match(html, /no paid placements/i);
+  assert.match(html, /Independent local couriers are featured here to help readers find non-chain same-day delivery/);
+  assert.match(html, /Initial listings are unpaid; couriers may later sponsor continued placement to help cover promotion and site costs/);
+  assert.doesNotMatch(html, /no paid placements/i);
+  assert.doesNotMatch(html, /nobody paid/i);
   assert.match(html, /id="courier-search"/);
   assert.match(html, /id="courier-region"/);
   assert.match(html, /Woman-owned/);
@@ -108,6 +110,8 @@ test("the tips page points at the directory and does not name Rapid", async () =
   const html = await readFile(path.join(root, "index.html"), "utf8");
   assert.match(html, /href="\/directory"/);
   assert.match(html, /Browse the independent same-day courier directory/);
+  assert.match(html, /Initial listings are unpaid/);
+  assert.doesNotMatch(html, /no paid placements/i);
   assert.equal((html.match(/rapid/gi) || []).length, 0);
   assert.equal((html.match(/go\.18pluscreate\.com/g) || []).length, 0);
   assert.equal((html.match(/youtube-nocookie\.com\/embed\//g) || []).length, 5);
