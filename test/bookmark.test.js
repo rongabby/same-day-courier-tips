@@ -159,7 +159,7 @@ test("parallel counts are not lost", async () => {
   assert.equal(counts.used, 20);
 });
 
-test("the tips page keeps its content, Rapid link, and an honest medallion", async () => {
+test("the tips page keeps its content, outbound link, and an honest medallion", async () => {
   const html = await readFile(path.join(root, "index.html"), "utf8");
   const css = await readFile(path.join(root, "style.css"), "utf8");
   const script = await readFile(path.join(root, "bookmark.js"), "utf8");
@@ -167,6 +167,10 @@ test("the tips page keeps its content, Rapid link, and an honest medallion", asy
   const combined = [html, script, stats].join("\n");
 
   assert.equal((html.match(/href="https:\/\/go\.18pluscreate\.com\/sameday"/g) || []).length, 1);
+  assert.doesNotMatch(html, /\bRapid\b/);
+  assert.doesNotMatch(stats, /\bRapid\b/);
+  assert.match(html, /id="service-link"/);
+  assert.match(html, /href="#service"/);
   assert.match(html, /Same-Day Delivery Tips/);
   assert.match(html, /What to have ready when booking/);
   assert.match(html, /youtube-nocookie\.com\/embed\/9xX5YqM-wbI/);
