@@ -1,4 +1,4 @@
-import { createReelShow, embedUrl, normalizeConfig, reelView } from "./lib/reels-config.js";
+import { createReelShow, normalizeConfig, reelView } from "./lib/reels-config.js";
 
 const zone = document.querySelector(".hero-layout");
 const root = document.querySelector("#featured-reels");
@@ -64,7 +64,6 @@ function startShowcase(zone, root, config) {
 
   let timer = 0;
   let shownIndex = -1;
-  const player = embed ? createYouTubePlayer(embed) : { sync() {} };
 
   function stopTimer() {
     if (timer) window.clearInterval(timer);
@@ -99,7 +98,7 @@ function startShowcase(zone, root, config) {
       loadPoster(thumb, view.id, view.thumbnail);
     }
     if (frame) frame.classList.toggle("is-playing", Boolean(view.embed));
-    if (embed) player.sync(view);
+    if (embed) syncEmbed(embed, view);
     if (picker && shownIndex !== show.index) {
       shownIndex = show.index;
       markCurrent(picker, show, config);
@@ -268,128 +267,23 @@ function markCurrent(picker, show, config) {
   picker.scrollLeft += delta;
 }
 
-const YOUTUBE_API = "https://www.youtube.com/iframe_api";
-let youtubeApiPromise = null;
-
-function loadYouTubeApi() {
-  if (window.YT?.Player) return Promise.resolve(window.YT);
-  if (youtubeApiPromise) return youtubeApiPromise;
-  youtubeApiPromise = new Promise((resolve) => {
-    const finish = (value) => resolve(value || null);
-    const timeout = window.setTimeout(() => finish(null), 8000);
-    const prior = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => {
-      window.clearTimeout(timeout);
-      if (typeof prior === "function") prior();
-      finish(window.YT);
-    };
-    if (!document.querySelector(`script[src="${YOUTUBE_API}"]`)) {
-      const script = document.createElement("script");
-      script.src = YOUTUBE_API;
-      script.async = true;
-      script.onerror = () => {
-        window.clearTimeout(timeout);
-        finish(null);
-      };
-      document.head.append(script);
+function syncEmbed(embed, view) {
+  if (!view.embed) {
+    if (embed.dataset.src) {
+      embed.replaceChildren();
+      delete embed.dataset.src;
     }
-  });
-  return youtubeApiPromise;
-}
-
-function playerEmbedUrl(view) {
-  try {
-    return embedUrl(view.id, window.location.origin);
-  } catch {
-    return view.embed;
+    return;
   }
-}
-
-function createYouTubePlayer(embed) {
-  let player = null;
-  let ready = false;
-  let pendingId = "";
-
-  function destroy() {
-    ready = false;
-    pendingId = "";
-    if (player && typeof player.destroy === "function") {
-      try {
-        player.destroy();
-      } catch {
-        // The iframe may already have been removed.
-      }
-    }
-    player = null;
-  }
-
-  function playId(id) {
-    pendingId = id;
-    if (!ready || !player) return false;
-    player.loadVideoById(id);
-    player.playVideo();
-    pendingId = "";
-    return true;
-  }
-
-  function attach(iframe) {
-    loadYouTubeApi().then((YT) => {
-      if (!YT || !iframe.isConnected || player) return;
-      player = new YT.Player(iframe, {
-        events: {
-          onReady() {
-            ready = true;
-            if (pendingId) playId(pendingId);
-            else if (player && typeof player.playVideo === "function") player.playVideo();
-          },
-        },
-      });
-    });
-  }
-
-  function mount(view) {
-    destroy();
-    const iframe = document.createElement("iframe");
-    iframe.id = "reel-youtube";
-    iframe.src = playerEmbedUrl(view);
-    iframe.title = view.title;
-    iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-    iframe.allowFullscreen = true;
-    iframe.referrerPolicy = "strict-origin-when-cross-origin";
-    embed.replaceChildren(iframe);
-    embed.dataset.src = view.embed;
-    embed.dataset.id = view.id;
-    pendingId = view.id;
-    attach(iframe);
-  }
-
-  return {
-    sync(view) {
-      if (!view.embed) {
-        if (embed.dataset.src) {
-          destroy();
-          embed.replaceChildren();
-          delete embed.dataset.src;
-          delete embed.dataset.id;
-        }
-        return;
-      }
-      if (embed.dataset.id === view.id && embed.querySelector("iframe")) {
-        const iframe = embed.querySelector("iframe");
-        if (iframe) iframe.title = view.title;
-        return;
-      }
-      if (ready && player && embed.querySelector("iframe")) {
-        playId(view.id);
-        embed.dataset.src = view.embed;
-        embed.dataset.id = view.id;
-        const iframe = embed.querySelector("iframe");
-        if (iframe) iframe.title = view.title;
-        return;
-      }
-      mount(view);
-    },
-  };
+  if (embed.dataset.src === view.embed) return;
+  const iframe = document.createElement("iframe");
+  iframe.src = view.embed;
+  iframe.title = view.title;
+  iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  iframe.allowFullscreen = true;
+  iframe.referrerPolicy = "strict-origin-when-cross-origin";
+  embed.replaceChildren(iframe);
+  embed.dataset.src = view.embed;
 }
 
 function loadPoster(image, id, fallback) {

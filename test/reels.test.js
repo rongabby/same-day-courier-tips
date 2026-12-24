@@ -50,11 +50,7 @@ test("YouTube Shorts URLs parse to a video id, including ids that start with a h
   assert.equal(parseYouTubeId(null), null);
   assert.equal(
     embedUrl("-zFQkpclC9E"),
-    "https://www.youtube-nocookie.com/embed/-zFQkpclC9E?autoplay=1&rel=0&playsinline=1&enablejsapi=1",
-  );
-  assert.equal(
-    embedUrl("-zFQkpclC9E", "https://same-day-courier-tips.vercel.app"),
-    "https://www.youtube-nocookie.com/embed/-zFQkpclC9E?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=https%3A%2F%2Fsame-day-courier-tips.vercel.app",
+    "https://www.youtube-nocookie.com/embed/-zFQkpclC9E?autoplay=1&rel=0&playsinline=1",
   );
   assert.equal(shortsWatchUrl("-zFQkpclC9E"), "https://www.youtube.com/shorts/-zFQkpclC9E");
 });
@@ -182,7 +178,7 @@ test("advancing with play starts the next Short immediately and wraps the list",
   assert.equal(show.index, 0);
   assert.equal(show.playing, true);
   assert.match(reelView(show, viewConfig()).embed, /autoplay=1/);
-  assert.match(reelView(show, viewConfig()).embed, /enablejsapi=1/);
+  assert.match(reelView(show, viewConfig()).embed, /playsinline=1/);
 
   show.select(16);
   show.advance(1, { play: true });
@@ -258,12 +254,9 @@ test("the landing page features the reels player and keeps the directory standar
   assert.match(script, /show\.advance\(step, \{ play: true \}\)/);
   assert.match(script, /ArrowRight/);
   assert.match(script, /ArrowLeft/);
-  assert.match(lib, /enablejsapi/);
-  assert.match(lib, /autoplay: "1"/);
-  assert.match(script, /loadVideoById/);
-  assert.match(script, /playVideo/);
-  assert.match(script, /youtube\.com\/iframe_api/);
-  assert.match(script, /autoplay/);
+  assert.match(lib, /autoplay=1&rel=0&playsinline=1/);
+  assert.match(script, /iframe\.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"/);
+  assert.match(script, /embed\.dataset\.src === view\.embed/);
   assert.doesNotMatch(html, /autoplay=1/);
   assert.doesNotMatch(html, /<iframe/i);
   assert.match(css, /\.reel-play,\s*\.reel-nav,\s*\.reel-controls button,\s*\.reel-watch,\s*\.reel-pick \{\s*min-height: 48px;/);
