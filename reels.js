@@ -47,6 +47,8 @@ function startShowcase(zone, root, config) {
   const play = document.querySelector("#reel-play");
   const previous = document.querySelector("#reel-prev");
   const next = document.querySelector("#reel-next");
+  const navPrevious = document.querySelector("#reel-nav-prev");
+  const navNext = document.querySelector("#reel-nav-next");
   const pause = document.querySelector("#reel-pause");
   const picker = document.querySelector("#reel-picker");
   const pickerLabel = document.querySelector("#reel-picker-label");
@@ -126,13 +128,20 @@ function startShowcase(zone, root, config) {
     if (moveFocus && pause) pause.focus({ preventScroll: true });
   }
 
-  previous?.addEventListener("click", () => {
-    show.previous();
+  function advance(step) {
+    show.advance(step, { play: true });
     sync({ announce: true });
+  }
+
+  previous?.addEventListener("click", () => advance(-1));
+  next?.addEventListener("click", () => advance(1));
+  navPrevious?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    advance(-1);
   });
-  next?.addEventListener("click", () => {
-    show.next();
-    sync({ announce: true });
+  navNext?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    advance(1);
   });
   pause?.addEventListener("click", () => {
     show.togglePause();
@@ -143,7 +152,7 @@ function startShowcase(zone, root, config) {
     playCurrent(true);
   });
   frame?.addEventListener("click", (event) => {
-    if (show.playing || event.target.closest(".reel-play")) return;
+    if (show.playing || event.target.closest(".reel-play, .reel-nav")) return;
     playCurrent(false);
   });
 
@@ -169,9 +178,7 @@ function startShowcase(zone, root, config) {
     const tag = event.target && event.target.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
     event.preventDefault();
-    if (event.key === "ArrowRight") show.next();
-    else show.previous();
-    sync({ announce: true });
+    advance(event.key === "ArrowRight" ? 1 : -1);
   });
 
   document.addEventListener("visibilitychange", () => {
@@ -233,7 +240,9 @@ function buildPicker(picker, show, config, onPick) {
     label.textContent = `${index + 1}. ${short.title}`;
     button.append(image, label);
     button.addEventListener("click", () => {
+      const keepPlaying = show.playing;
       show.select(index);
+      if (keepPlaying) show.play();
       onPick();
     });
     picker.append(button);

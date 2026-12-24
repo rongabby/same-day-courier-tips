@@ -14,7 +14,7 @@ On Vercel those totals are one private Blob file, `bookmark-stats.json`. Connect
 
 ## Featured reels
 
-The top of the tips page is a 9:16 player for the channel's YouTube Shorts. It rotates every 7.5 seconds, shows the tip title and count, and can be paused. Rotation also pauses when a visitor plays a video, uses the controls or thumbnail strip, hovers or focuses the hero, hides the tab, or has reduced motion turned on. Play loads that Short inside the frame from YouTube's privacy-enhanced embed. Watch on YouTube opens the same Short.
+The top of the tips page is a 9:16 player for the channel's YouTube Shorts. It rotates every 7.5 seconds, shows the tip title and count, and can be paused. Rotation also pauses when a visitor plays a video, uses the controls or thumbnail strip, hovers or focuses the hero, hides the tab, or has reduced motion turned on. Play loads that Short inside the frame from YouTube's privacy-enhanced embed. Previous and Next arrows sit on the left and right of the player, and those arrows, the buttons below the player, and the Left/Right keys start the next Short immediately after that click or key press. The page itself does not autoplay a Short on first load. Watch on YouTube opens the same Short.
 
 ## Reusing this template for another channel
 

@@ -431,6 +431,7 @@ h2 {
 }
 
 .hero-band .reel-play:focus-visible,
+.hero-band .reel-nav:focus-visible,
 .hero-band .hero-cta:focus-visible,
 .hero-band .reel-controls button:focus-visible,
 .hero-band .reel-pick:focus-visible,
@@ -491,11 +492,45 @@ h2 {
 }
 
 .reel-play,
+.reel-nav,
 .reel-controls button,
 .reel-watch,
 .reel-pick {
   min-height: 48px;
   min-width: 48px;
+}
+
+.reel-nav {
+  position: absolute;
+  z-index: 4;
+  top: 46%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 3px solid var(--gold);
+  border-radius: 50%;
+  background: rgba(11, 26, 51, 0.86);
+  color: var(--gold);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  touch-action: manipulation;
+  transform: translateY(-50%);
+}
+
+.reel-nav svg {
+  width: 26px;
+  height: 26px;
+}
+
+.reel-nav-prev { left: 10px; }
+.reel-nav-next { right: 10px; }
+
+.reel-nav:hover {
+  background: var(--gold);
+  color: var(--navy);
 }
 
 .reel-play {
@@ -1229,6 +1264,7 @@ ul.badges li {
   section,
   .reel-frame,
   .reel-play,
+  .reel-nav,
   .reel-controls button,
   .reel-pick,
   .hero-cta {
