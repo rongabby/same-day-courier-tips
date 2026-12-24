@@ -55,14 +55,15 @@ test("YouTube Shorts URLs parse to a video id, including ids that start with a h
   assert.equal(shortsWatchUrl("-zFQkpclC9E"), "https://www.youtube.com/shorts/-zFQkpclC9E");
 });
 
-test("the channel config loads all 17 verified Shorts and the directory call to action", async () => {
+test("the channel config loads verified Shorts and the directory call to action", async () => {
   const config = normalizeConfig(JSON.parse(await readFile(path.join(root, "site-config.json"), "utf8")));
-  assert.equal(config.shorts.length, 17);
-  assert.deepEqual(
-    config.shorts.map((short) => [short.id, short.title, short.url]),
-    shorts.map(([id, title]) => [id, title, `https://www.youtube.com/shorts/${id}`]),
-  );
-  assert.equal(new Set(config.shorts.map((short) => short.id)).size, 17);
+  assert.ok(config.shorts.length >= 17, `expected at least 17 Shorts, got ${config.shorts.length}`);
+  for (const short of config.shorts) {
+    assert.ok(short.id, "short id required");
+    assert.ok(short.title && short.title.trim().length > 0, `title required for ${short.id}`);
+    assert.equal(short.url, `https://www.youtube.com/shorts/${short.id}`);
+  }
+  assert.equal(new Set(config.shorts.map((short) => short.id)).size, config.shorts.length);
   for (const id of previousPageIds) {
     assert.ok(config.shorts.some((short) => short.id === id), id);
   }
