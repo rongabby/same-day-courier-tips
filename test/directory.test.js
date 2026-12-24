@@ -113,7 +113,14 @@ test("the tips page points at the directory and does not name Rapid", async () =
   assert.match(html, /Initial listings are unpaid/);
   assert.doesNotMatch(html, /no paid placements/i);
   assert.equal((html.match(/rapid/gi) || []).length, 0);
-  assert.equal((html.match(/go\.18pluscreate\.com/g) || []).length, 0);
+  // Both Directory buttons use the tracked go.18pluscreate.com link; prose links stay on /directory.
+  assert.deepEqual(html.match(/https:\/\/go\.18pluscreate\.com\/[a-z0-9-]+/g) || [], [
+    "https://go.18pluscreate.com/courier-directory",
+    "https://go.18pluscreate.com/courier-directory",
+  ]);
+  assert.match(html, /<a class="button hero-cta" id="directory-link" href="https:\/\/go\.18pluscreate\.com\/courier-directory">/);
+  assert.match(html, /<a class="jump jump-go" href="https:\/\/go\.18pluscreate\.com\/courier-directory">/);
+  assert.equal((html.match(/href="\/directory"/g) || []).length, 3);
   assert.equal((html.match(/youtube-nocookie\.com\/embed\//g) || []).length, 0);
   assert.match(html, /id="featured-reels"/);
   assert.match(html, /src="reels\.js"/);

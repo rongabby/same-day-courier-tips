@@ -71,7 +71,7 @@ test("the channel config loads verified Shorts and the directory call to action"
   assert.equal(config.channelUrl, "https://www.youtube.com/@SameDayCourierService");
   assert.equal(config.heroHeading, "Same-Day Delivery Tips");
   assert.equal(config.primaryCta.label, "Browse the independent same-day courier directory");
-  assert.equal(config.primaryCta.href, "/directory");
+  assert.equal(config.primaryCta.href, "https://go.18pluscreate.com/courier-directory");
   assert.equal(
     config.disclosure,
     "Initial listings are unpaid; couriers may later sponsor continued placement to help cover promotion and site costs.",
@@ -195,7 +195,14 @@ test("the landing page features the reels player and keeps the directory standar
   assert.doesNotMatch(html, /no paid placements/i);
   assert.equal((html.match(/rapid/gi) || []).length, 0);
   assert.equal((html.match(/youtube-nocookie\.com\/embed\//g) || []).length, 0);
-  assert.equal((html.match(/go\.18pluscreate\.com/g) || []).length, 0);
+  // Both Directory buttons use the tracked go.18pluscreate.com link; prose links stay on /directory.
+  assert.deepEqual(html.match(/https:\/\/go\.18pluscreate\.com\/[a-z0-9-]+/g) || [], [
+    "https://go.18pluscreate.com/courier-directory",
+    "https://go.18pluscreate.com/courier-directory",
+  ]);
+  assert.match(html, /<a class="button hero-cta" id="directory-link" href="https:\/\/go\.18pluscreate\.com\/courier-directory">/);
+  assert.match(html, /<a class="jump jump-go" href="https:\/\/go\.18pluscreate\.com\/courier-directory">/);
+  assert.equal((html.match(/href="\/directory"/g) || []).length, 3);
 
   assert.match(script, /site-config\.json/);
   assert.match(script, /prefers-reduced-motion/);

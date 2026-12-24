@@ -166,7 +166,14 @@ test("the tips page keeps its content, directory link, and an honest medallion",
   const stats = await readFile(path.join(root, "bookmark-stats.html"), "utf8");
   const combined = [html, script, stats].join("\n");
 
-  assert.equal((html.match(/go\.18pluscreate\.com/g) || []).length, 0);
+  // Both Directory buttons use the tracked go.18pluscreate.com link; prose links stay on /directory.
+  assert.deepEqual(html.match(/https:\/\/go\.18pluscreate\.com\/[a-z0-9-]+/g) || [], [
+    "https://go.18pluscreate.com/courier-directory",
+    "https://go.18pluscreate.com/courier-directory",
+  ]);
+  assert.match(html, /<a class="button hero-cta" id="directory-link" href="https:\/\/go\.18pluscreate\.com\/courier-directory">/);
+  assert.match(html, /<a class="jump jump-go" href="https:\/\/go\.18pluscreate\.com\/courier-directory">/);
+  assert.equal((html.match(/href="\/directory"/g) || []).length, 3);
   assert.match(html, /href="\/directory"/);
   assert.match(html, /Browse the independent same-day courier directory/);
   assert.doesNotMatch(html, /rapid/i);
@@ -202,6 +209,7 @@ test("the tips page keeps its content, directory link, and an honest medallion",
   const urls = [...html.matchAll(/(?:href|src)="(https?:\/\/[^"]+)"/g)].map((match) => new URL(match[1]));
   const hosts = [...new Set(urls.map((url) => url.host))].sort();
   assert.deepEqual(hosts, [
+    "go.18pluscreate.com",
     "i.ytimg.com",
     "same-day-courier-tips.vercel.app",
     "www.youtube.com",
