@@ -50,13 +50,18 @@ test("YouTube Shorts URLs parse to a video id, including ids that start with a h
   assert.equal(parseYouTubeId(null), null);
   assert.equal(
     embedUrl("-zFQkpclC9E"),
-    "https://www.youtube-nocookie.com/embed/-zFQkpclC9E?autoplay=1&rel=0&playsinline=1",
+    "https://www.youtube-nocookie.com/embed/-zFQkpclC9E?autoplay=1&rel=0&playsinline=1&enablejsapi=1",
+  );
+  assert.equal(
+    embedUrl("-zFQkpclC9E", "https://same-day-courier-tips.vercel.app"),
+    "https://www.youtube-nocookie.com/embed/-zFQkpclC9E?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=https%3A%2F%2Fsame-day-courier-tips.vercel.app",
   );
   assert.equal(shortsWatchUrl("-zFQkpclC9E"), "https://www.youtube.com/shorts/-zFQkpclC9E");
 });
 
 test("the channel config loads verified Shorts and the directory call to action", async () => {
   const config = normalizeConfig(JSON.parse(await readFile(path.join(root, "site-config.json"), "utf8")));
+  assert.equal(config.shorts.length, 23);
   assert.ok(config.shorts.length >= 17, `expected at least 17 Shorts, got ${config.shorts.length}`);
   for (const short of config.shorts) {
     assert.ok(short.id, "short id required");
@@ -161,10 +166,40 @@ test("rotation pauses for playback, controls, hover, focus, a hidden tab, and re
   assert.equal(show.tick(), true);
 });
 
+test("advancing with play starts the next Short immediately and wraps the list", () => {
+  const show = createReelShow({ count: 17 });
+  assert.equal(show.playing, false);
+  assert.equal(reelView(show, viewConfig()).embed, "");
+
+  show.advance(1, { play: true });
+  assert.equal(show.index, 1);
+  assert.equal(show.playing, true);
+  assert.equal(show.isStickyPaused(), true);
+  assert.equal(reelView(show, viewConfig()).embed, embedUrl(shorts[1][0]));
+  assert.equal(show.tick(), false);
+
+  show.advance(-1, { play: true });
+  assert.equal(show.index, 0);
+  assert.equal(show.playing, true);
+  assert.match(reelView(show, viewConfig()).embed, /autoplay=1/);
+  assert.match(reelView(show, viewConfig()).embed, /enablejsapi=1/);
+
+  show.select(16);
+  show.advance(1, { play: true });
+  assert.equal(show.index, 0);
+  assert.equal(show.playing, true);
+  show.advance(-1, { play: true });
+  assert.equal(show.index, 16);
+  assert.equal(show.playing, true);
+  show.advance(0, { play: true });
+  assert.equal(show.index, 16);
+});
+
 test("the landing page features the reels player and keeps the directory standards", async () => {
   const html = await readFile(path.join(root, "index.html"), "utf8");
   const css = await readFile(path.join(root, "style.css"), "utf8");
   const script = await readFile(path.join(root, "reels.js"), "utf8");
+  const lib = await readFile(path.join(root, "lib/reels-config.js"), "utf8");
   const prep = await readFile(path.join(root, "scripts/prepare-output.mjs"), "utf8");
   const preview = await readFile(path.join(root, "scripts/preview-server.mjs"), "utf8");
 
@@ -172,7 +207,15 @@ test("the landing page features the reels player and keeps the directory standar
   assert.match(html, /id="reel-play"/);
   assert.match(html, /id="reel-prev"/);
   assert.match(html, /id="reel-next"/);
+  assert.match(html, /id="reel-nav-prev"/);
+  assert.match(html, /id="reel-nav-next"/);
+  assert.match(html, /aria-label="Previous short"/);
+  assert.match(html, /aria-label="Next short"/);
   assert.match(html, /id="reel-pause"/);
+  const frame = html.slice(html.indexOf('id="reel-frame"'), html.indexOf('id="reel-progress"'));
+  assert.match(frame, /id="reel-nav-prev"/);
+  assert.match(frame, /id="reel-nav-next"/);
+  assert.ok(frame.indexOf("reel-embed") < frame.indexOf("reel-nav-prev"));
   assert.match(html, /id="reel-picker"/);
   assert.match(html, /id="reel-watch"/);
   assert.match(html, /id="reel-count"/);
@@ -210,7 +253,23 @@ test("the landing page features the reels player and keeps the directory standar
   assert.match(script, /focusin/);
   assert.match(script, /visibilitychange/);
   assert.match(script, /createReelShow/);
-  assert.match(css, /\.reel-play,\s*\.reel-controls button,\s*\.reel-watch,\s*\.reel-pick \{\s*min-height: 48px;/);
+  assert.match(script, /reel-nav-prev/);
+  assert.match(script, /reel-nav-next/);
+  assert.match(script, /show\.advance\(step, \{ play: true \}\)/);
+  assert.match(script, /ArrowRight/);
+  assert.match(script, /ArrowLeft/);
+  assert.match(lib, /enablejsapi/);
+  assert.match(lib, /autoplay: "1"/);
+  assert.match(script, /loadVideoById/);
+  assert.match(script, /playVideo/);
+  assert.match(script, /youtube\.com\/iframe_api/);
+  assert.match(script, /autoplay/);
+  assert.doesNotMatch(html, /autoplay=1/);
+  assert.doesNotMatch(html, /<iframe/i);
+  assert.match(css, /\.reel-play,\s*\.reel-nav,\s*\.reel-controls button,\s*\.reel-watch,\s*\.reel-pick \{\s*min-height: 48px;/);
+  assert.match(css, /\.reel-nav-prev \{ left: 10px; \}/);
+  assert.match(css, /\.reel-nav-next \{ right: 10px; \}/);
+  assert.match(css, /\.reel-nav \{[\s\S]*z-index: 4;/);
   assert.match(css, /aspect-ratio:\s*9\s*\/\s*16/);
   assert.match(prep, /site-config\.json/);
   assert.match(prep, /reels\.js/);

@@ -1,4 +1,4 @@
-import { createReelShow, normalizeConfig, reelView } from "./lib/reels-config.js";
+import { createReelShow, embedUrl, normalizeConfig, reelView } from "./lib/reels-config.js";
 
 const zone = document.querySelector(".hero-layout");
 const root = document.querySelector("#featured-reels");
@@ -47,6 +47,8 @@ function startShowcase(zone, root, config) {
   const play = document.querySelector("#reel-play");
   const previous = document.querySelector("#reel-prev");
   const next = document.querySelector("#reel-next");
+  const navPrevious = document.querySelector("#reel-nav-prev");
+  const navNext = document.querySelector("#reel-nav-next");
   const pause = document.querySelector("#reel-pause");
   const picker = document.querySelector("#reel-picker");
   const pickerLabel = document.querySelector("#reel-picker-label");
@@ -62,6 +64,7 @@ function startShowcase(zone, root, config) {
 
   let timer = 0;
   let shownIndex = -1;
+  const player = embed ? createYouTubePlayer(embed) : { sync() {} };
 
   function stopTimer() {
     if (timer) window.clearInterval(timer);
@@ -96,7 +99,7 @@ function startShowcase(zone, root, config) {
       loadPoster(thumb, view.id, view.thumbnail);
     }
     if (frame) frame.classList.toggle("is-playing", Boolean(view.embed));
-    if (embed) syncEmbed(embed, view);
+    if (embed) player.sync(view);
     if (picker && shownIndex !== show.index) {
       shownIndex = show.index;
       markCurrent(picker, show, config);
@@ -126,13 +129,20 @@ function startShowcase(zone, root, config) {
     if (moveFocus && pause) pause.focus({ preventScroll: true });
   }
 
-  previous?.addEventListener("click", () => {
-    show.previous();
+  function advance(step) {
+    show.advance(step, { play: true });
     sync({ announce: true });
+  }
+
+  previous?.addEventListener("click", () => advance(-1));
+  next?.addEventListener("click", () => advance(1));
+  navPrevious?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    advance(-1);
   });
-  next?.addEventListener("click", () => {
-    show.next();
-    sync({ announce: true });
+  navNext?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    advance(1);
   });
   pause?.addEventListener("click", () => {
     show.togglePause();
@@ -143,7 +153,7 @@ function startShowcase(zone, root, config) {
     playCurrent(true);
   });
   frame?.addEventListener("click", (event) => {
-    if (show.playing || event.target.closest(".reel-play")) return;
+    if (show.playing || event.target.closest(".reel-play, .reel-nav")) return;
     playCurrent(false);
   });
 
@@ -169,9 +179,7 @@ function startShowcase(zone, root, config) {
     const tag = event.target && event.target.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
     event.preventDefault();
-    if (event.key === "ArrowRight") show.next();
-    else show.previous();
-    sync({ announce: true });
+    advance(event.key === "ArrowRight" ? 1 : -1);
   });
 
   document.addEventListener("visibilitychange", () => {
@@ -233,7 +241,9 @@ function buildPicker(picker, show, config, onPick) {
     label.textContent = `${index + 1}. ${short.title}`;
     button.append(image, label);
     button.addEventListener("click", () => {
+      const keepPlaying = show.playing;
       show.select(index);
+      if (keepPlaying) show.play();
       onPick();
     });
     picker.append(button);
@@ -258,23 +268,128 @@ function markCurrent(picker, show, config) {
   picker.scrollLeft += delta;
 }
 
-function syncEmbed(embed, view) {
-  if (!view.embed) {
-    if (embed.dataset.src) {
-      embed.replaceChildren();
-      delete embed.dataset.src;
+const YOUTUBE_API = "https://www.youtube.com/iframe_api";
+let youtubeApiPromise = null;
+
+function loadYouTubeApi() {
+  if (window.YT?.Player) return Promise.resolve(window.YT);
+  if (youtubeApiPromise) return youtubeApiPromise;
+  youtubeApiPromise = new Promise((resolve) => {
+    const finish = (value) => resolve(value || null);
+    const timeout = window.setTimeout(() => finish(null), 8000);
+    const prior = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      window.clearTimeout(timeout);
+      if (typeof prior === "function") prior();
+      finish(window.YT);
+    };
+    if (!document.querySelector(`script[src="${YOUTUBE_API}"]`)) {
+      const script = document.createElement("script");
+      script.src = YOUTUBE_API;
+      script.async = true;
+      script.onerror = () => {
+        window.clearTimeout(timeout);
+        finish(null);
+      };
+      document.head.append(script);
     }
-    return;
+  });
+  return youtubeApiPromise;
+}
+
+function playerEmbedUrl(view) {
+  try {
+    return embedUrl(view.id, window.location.origin);
+  } catch {
+    return view.embed;
   }
-  if (embed.dataset.src === view.embed) return;
-  const iframe = document.createElement("iframe");
-  iframe.src = view.embed;
-  iframe.title = view.title;
-  iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-  iframe.allowFullscreen = true;
-  iframe.referrerPolicy = "strict-origin-when-cross-origin";
-  embed.replaceChildren(iframe);
-  embed.dataset.src = view.embed;
+}
+
+function createYouTubePlayer(embed) {
+  let player = null;
+  let ready = false;
+  let pendingId = "";
+
+  function destroy() {
+    ready = false;
+    pendingId = "";
+    if (player && typeof player.destroy === "function") {
+      try {
+        player.destroy();
+      } catch {
+        // The iframe may already have been removed.
+      }
+    }
+    player = null;
+  }
+
+  function playId(id) {
+    pendingId = id;
+    if (!ready || !player) return false;
+    player.loadVideoById(id);
+    player.playVideo();
+    pendingId = "";
+    return true;
+  }
+
+  function attach(iframe) {
+    loadYouTubeApi().then((YT) => {
+      if (!YT || !iframe.isConnected || player) return;
+      player = new YT.Player(iframe, {
+        events: {
+          onReady() {
+            ready = true;
+            if (pendingId) playId(pendingId);
+            else if (player && typeof player.playVideo === "function") player.playVideo();
+          },
+        },
+      });
+    });
+  }
+
+  function mount(view) {
+    destroy();
+    const iframe = document.createElement("iframe");
+    iframe.id = "reel-youtube";
+    iframe.src = playerEmbedUrl(view);
+    iframe.title = view.title;
+    iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    embed.replaceChildren(iframe);
+    embed.dataset.src = view.embed;
+    embed.dataset.id = view.id;
+    pendingId = view.id;
+    attach(iframe);
+  }
+
+  return {
+    sync(view) {
+      if (!view.embed) {
+        if (embed.dataset.src) {
+          destroy();
+          embed.replaceChildren();
+          delete embed.dataset.src;
+          delete embed.dataset.id;
+        }
+        return;
+      }
+      if (embed.dataset.id === view.id && embed.querySelector("iframe")) {
+        const iframe = embed.querySelector("iframe");
+        if (iframe) iframe.title = view.title;
+        return;
+      }
+      if (ready && player && embed.querySelector("iframe")) {
+        playId(view.id);
+        embed.dataset.src = view.embed;
+        embed.dataset.id = view.id;
+        const iframe = embed.querySelector("iframe");
+        if (iframe) iframe.title = view.title;
+        return;
+      }
+      mount(view);
+    },
+  };
 }
 
 function loadPoster(image, id, fallback) {
