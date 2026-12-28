@@ -91,7 +91,7 @@ test("the directory lists 16 couriers with exact tracked links", async () => {
   const hosts = [...new Set(urls.map((url) => url.host))].sort();
   assert.deepEqual(hosts, ["go.18pluscreate.com", "same-day-courier-tips.vercel.app"]);
 
-  const regions = [...html.matchAll(/data-region="([^"]+)"/g)].map((match) => match[1]);
+  const regions = [...html.matchAll(/<li class="courier-card" data-region="([^"]+)"/g)].map((match) => match[1]);
   assert.equal(regions.length, 16);
   assert.equal(new Set(regions).size, 16);
   for (const region of regions) {
@@ -102,8 +102,41 @@ test("the directory lists 16 couriers with exact tracked links", async () => {
   assert.match(script, /#courier-region/);
   assert.match(script, /data-region/);
   assert.match(script, /hidden/);
+  assert.match(script, /\.courier-card/);
+  assert.match(script, /\.area-group/);
   assert.match(prep, /directory\/index\.html/);
   assert.match(prep, /directory\.js/);
+});
+
+test("the directory groups listings by existing service areas and jumps to them", async () => {
+  const html = await readFile(path.join(root, "directory/index.html"), "utf8");
+  const css = await readFile(path.join(root, "style.css"), "utf8");
+  const regions = [...html.matchAll(/<li class="courier-card" data-region="([^"]+)"/g)].map((match) => match[1]);
+
+  function areaId(region) {
+    return "area-" + region.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  }
+
+  assert.match(html, /<nav class="area-nav" id="service-areas"/);
+  assert.equal((html.match(/class="area-button"/g) || []).length, 16);
+  assert.equal((html.match(/class="area-group"/g) || []).length, 16);
+  assert.equal((html.match(/>Back to areas<\/a>/g) || []).length, 16);
+  assert.ok(html.indexOf('id="service-areas"') < html.indexOf('class="disclosure"'));
+
+  for (const region of regions) {
+    const id = areaId(region);
+    assert.match(html, new RegExp(`<a class="area-button" href="#${id}">${region.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</a>`));
+    assert.match(html, new RegExp(`<h2 id="${id}">${region.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</h2>`));
+    assert.match(html, new RegExp(`<section class="area-group" data-region="${region.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
+  }
+
+  assert.match(html, /Independent local couriers are featured here to help readers find non-chain same-day delivery/);
+  assert.match(html, /This page is not run by the companies listed/);
+  assert.match(html, /If you book with a company I already work with, I may get more work/);
+  assert.match(css, /scroll-behavior:\s*smooth/);
+  assert.match(css, /\.area-group h2\s*\{[^}]*scroll-margin-top:\s*24px/);
+  assert.match(css, /\.area-button\s*\{[^}]*min-height:\s*48px/);
+  assert.match(css, /\.area-buttons\s*\{[^}]*flex-wrap:\s*wrap/);
 });
 
 test("the tips page points at the directory and does not name Rapid", async () => {

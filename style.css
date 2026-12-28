@@ -21,6 +21,10 @@
 
 html { font-size: 100%; }
 
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
 body {
   margin: 0;
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -73,7 +77,8 @@ body {
 
 header,
 main,
-footer {
+footer,
+.area-nav {
   width: min(var(--column), calc(100% - 40px));
   margin-inline: auto;
 }
@@ -1092,6 +1097,96 @@ dialog h2 {
   color: var(--navy);
 }
 
+.area-nav {
+  margin-top: 16px;
+  margin-bottom: 4px;
+  padding: 16px 0 8px;
+  scroll-margin-top: 16px;
+}
+
+.area-nav h2 {
+  margin-bottom: 12px;
+}
+
+.area-buttons {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+
+.area-buttons li { margin: 0; }
+
+.area-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  background: var(--navy);
+  color: #fff;
+  border: 2px solid var(--navy);
+  border-radius: 8px;
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  text-wrap: balance;
+}
+
+a.area-button { color: #fff; }
+
+@media (hover: hover) {
+  .area-button:hover {
+    background: var(--navy-hover);
+    border-color: var(--navy-hover);
+  }
+}
+
+.area-button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--navy);
+}
+
+.courier-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.area-group {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  scroll-margin-top: 24px;
+}
+
+.area-group h2 {
+  scroll-margin-top: 24px;
+}
+
+.area-group:target,
+.area-group:target h2 {
+  box-shadow: none;
+}
+
+.area-back { margin: 12px 0 0; }
+
+.area-back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 800;
+}
+
 ul.courier-list {
   list-style: none;
   display: flex;
@@ -1109,7 +1204,13 @@ ul.courier-list {
   border-radius: 12px;
 }
 
-.courier-card h2 { margin-bottom: 12px; }
+.courier-card h3 {
+  margin: 0 0 12px;
+  color: var(--navy);
+  font-size: clamp(1.35rem, 1.15rem + 0.5vw, 1.55rem);
+  line-height: 1.25;
+  font-weight: 800;
+}
 
 ul.badges {
   list-style: none;
@@ -1221,7 +1322,8 @@ ul.badges li {
 @media (max-width: 720px) {
   header,
   main,
-  footer { width: min(var(--column), calc(100% - 32px)); }
+  footer,
+  .area-nav { width: min(var(--column), calc(100% - 32px)); }
   header.site-header { padding-top: 0; }
   .hero-band { padding: 14px 0 18px; }
   .hero-inner { width: min(var(--column), calc(100% - 32px)); }
@@ -1258,6 +1360,7 @@ ul.badges li {
   .note,
   .medallion,
   .courier-card,
+  .area-button,
   .phone-link,
   ul.badges li,
   .field input,
