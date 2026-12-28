@@ -4,7 +4,8 @@
   var region = document.querySelector("#courier-region");
   var status = document.querySelector("#directory-status");
   var clearButton = document.querySelector("#courier-clear");
-  var cards = Array.prototype.slice.call(document.querySelectorAll("#courier-list > li"));
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".courier-card"));
+  var groups = Array.prototype.slice.call(document.querySelectorAll(".area-group"));
   if (!form || !search || !region || !status || cards.length === 0) return;
 
   function apply() {
@@ -18,6 +19,10 @@
       var visible = matchesQuery && matchesRegion;
       card.hidden = !visible;
       if (visible) shown += 1;
+    });
+    groups.forEach(function (group) {
+      var visibleCards = group.querySelectorAll(".courier-card:not([hidden])");
+      group.hidden = visibleCards.length === 0;
     });
     var noun = shown === 1 ? "courier" : "couriers";
     status.textContent = shown === 0
