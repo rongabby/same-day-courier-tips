@@ -57,7 +57,7 @@ test("YouTube Shorts URLs parse to a video id, including ids that start with a h
 
 test("the channel config loads verified Shorts and the directory call to action", async () => {
   const config = normalizeConfig(JSON.parse(await readFile(path.join(root, "site-config.json"), "utf8")));
-  assert.equal(config.shorts.length, 23);
+  // New Shorts are prepended over time, so this stays a floor rather than an exact count.
   assert.ok(config.shorts.length >= 17, `expected at least 17 Shorts, got ${config.shorts.length}`);
   for (const short of config.shorts) {
     assert.ok(short.id, "short id required");
