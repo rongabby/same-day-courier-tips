@@ -71,7 +71,7 @@ test("the channel config loads verified Shorts and the directory call to action"
   assert.equal(config.channelName, "Same Day Delivery – Same-Day Courier Service");
   assert.equal(config.channelUrl, "https://www.youtube.com/@SameDayCourierService");
   assert.equal(config.heroHeading, "Same-Day Delivery Tips");
-  assert.equal(config.primaryCta.label, "Browse the independent same-day courier directory");
+  assert.equal(config.primaryCta.label, "Order Same-Day Delivery Near You Now");
   assert.equal(config.primaryCta.href, "https://go.18pluscreate.com/courier-directory");
   assert.equal(
     config.disclosure,
@@ -218,7 +218,8 @@ test("the landing page features the reels player and keeps the directory standar
   assert.match(html, /src="reels\.js"/);
   assert.match(html, /href="\/directory"/);
   assert.match(html, /id="directory-link"/);
-  assert.match(html, /Browse the independent same-day courier directory/);
+  assert.match(html, /Order Same-Day Delivery Near You Now/);
+  assert.doesNotMatch(html, /Browse the independent same-day courier directory/);
   assert.match(html, /How to get a delivery moving fast/);
   assert.equal((html.match(/id="bookmark-medallion"/g) || []).length, 1);
   const hero = html.slice(html.indexOf('class="hero-layout"'), html.indexOf("<main"));

@@ -412,6 +412,7 @@ h2 {
   color: var(--navy);
   border-color: var(--gold);
   text-align: center;
+  text-wrap: balance;
 }
 
 .hero-band a.hero-cta:hover {

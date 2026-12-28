@@ -109,7 +109,10 @@ test("the directory lists 16 couriers with exact tracked links", async () => {
 test("the tips page points at the directory and does not name Rapid", async () => {
   const html = await readFile(path.join(root, "index.html"), "utf8");
   assert.match(html, /href="\/directory"/);
-  assert.match(html, /Browse the independent same-day courier directory/);
+  assert.match(html, /Order Same-Day Delivery Near You Now/);
+  assert.match(html, /Connect with a local same-day courier in your area now/);
+  assert.doesNotMatch(html, /Browse the independent same-day courier directory/);
+  assert.doesNotMatch(html, /Open the courier directory when you want a local company/);
   assert.match(html, /Initial listings are unpaid/);
   assert.doesNotMatch(html, /no paid placements/i);
   assert.equal((html.match(/rapid/gi) || []).length, 0);
