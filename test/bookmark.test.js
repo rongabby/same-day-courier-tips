@@ -175,7 +175,8 @@ test("the tips page keeps its content, directory link, and an honest medallion",
   assert.match(html, /<a class="jump jump-go" href="https:\/\/go\.18pluscreate\.com\/courier-directory">/);
   assert.equal((html.match(/href="\/directory"/g) || []).length, 3);
   assert.match(html, /href="\/directory"/);
-  assert.match(html, /Browse the independent same-day courier directory/);
+  assert.match(html, /Order Same-Day Delivery Near You Now/);
+  assert.doesNotMatch(html, /Browse the independent same-day courier directory/);
   assert.doesNotMatch(html, /rapid/i);
   assert.doesNotMatch(stats, /\bRapid\b/);
   assert.match(html, /id="directory-link"/);
